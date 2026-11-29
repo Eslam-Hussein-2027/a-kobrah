@@ -1,5 +1,6 @@
 import AboutPreview from './AboutPreview'
 import ClaimSteps from './ClaimSteps'
+import CompanyVideo from './CompanyVideo'
 import HeroSection from './HeroSection'
 import QuickServices from './QuickServices'
 import ServicesTabs from './ServicesTabs'
@@ -12,6 +13,7 @@ export default function HomePage() {
       <HeroSection />
       <QuickServices />
       <AboutPreview />
+      <CompanyVideo />
       <ServicesTabs />
       <StatsBand />
       <WhyUs />

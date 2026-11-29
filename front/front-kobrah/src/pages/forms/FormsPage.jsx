@@ -5,18 +5,48 @@ import PageHero from '../../components/ui/PageHero'
 import Reveal from '../../components/ui/Reveal'
 import { ROUTES } from '../../config/routes'
 import { useContent } from '../../context/content'
+import { useCopy } from '../../i18n/language'
 import FormItem from './FormItem'
 import './FormsPage.css'
 
 const ALL = 'all'
 
+const COPY = {
+  ar: {
+    heroTitle: 'النماذج',
+    heroText: 'حمّل نماذج طلبات التأمين والمطالبات بسهولة، واملأها وسلّمها لأقرب فرع.',
+    all: 'الكل',
+    search: 'ابحث عن نموذج...',
+    searchLabel: 'ابحث عن نموذج',
+    categories: 'تصنيف النماذج',
+    empty: ['لا توجد نماذج مطابقة لبحثك', 'جرّب كلمة أخرى أو اختر تصنيفًا مختلفًا.'],
+    help: ['هل تحتاج مساعدة في تعبئة النماذج؟', 'فريق خدمة العملاء جاهز لمساعدتك في اختيار النموذج الصحيح وتعبئته.'],
+    contact: 'تواصل معنا',
+  },
+  en: {
+    heroTitle: 'Forms',
+    heroText: 'Download insurance application and claim forms, fill them in and hand them in at your nearest branch.',
+    all: 'All',
+    search: 'Search for a form...',
+    searchLabel: 'Search for a form',
+    categories: 'Form categories',
+    empty: ['No forms match your search', 'Try another word or choose a different category.'],
+    help: [
+      'Need help filling in the forms?',
+      'Our customer service team is ready to help you choose the right form and fill it in.',
+    ],
+    contact: 'Contact Us',
+  },
+}
+
 export default function FormsPage() {
   const { forms, formCategories } = useContent()
+  const copy = useCopy(COPY)
   const [category, setCategory] = useState(ALL)
   const [query, setQuery] = useState('')
 
   const chips = [
-    { key: ALL, label: 'الكل', count: forms.length },
+    { key: ALL, label: copy.all, count: forms.length },
     ...Object.entries(formCategories).map(([key, label]) => ({
       key,
       label,
@@ -24,15 +54,15 @@ export default function FormsPage() {
     })),
   ]
 
-  const term = query.trim()
+  const term = query.trim().toLowerCase()
   const matches = (form) =>
     (category === ALL || form.category === category) &&
-    (!term || `${form.category_label} ${form.title} ${form.description}`.includes(term))
+    (!term || `${form.category_label} ${form.title} ${form.description}`.toLowerCase().includes(term))
   const visibleCount = forms.filter(matches).length
 
   return (
     <>
-      <PageHero title="النماذج" description="حمّل نماذج طلبات التأمين والمطالبات بسهولة، واملأها وسلّمها لأقرب فرع." />
+      <PageHero title={copy.heroTitle} description={copy.heroText} />
       <section className="section">
         <div className="container">
           <Reveal className="forms-toolbar">
@@ -40,13 +70,13 @@ export default function FormsPage() {
               <Icon name="search" />
               <input
                 type="search"
-                placeholder="ابحث عن نموذج..."
-                aria-label="ابحث عن نموذج"
+                placeholder={copy.search}
+                aria-label={copy.searchLabel}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
             </label>
-            <div className="chips" role="group" aria-label="تصنيف النماذج">
+            <div className="chips" role="group" aria-label={copy.categories}>
               {chips.map((chip) => (
                 <button
                   key={chip.key}
@@ -72,8 +102,8 @@ export default function FormsPage() {
           {visibleCount === 0 && (
             <div className="empty">
               <Icon name="search" />
-              <strong>لا توجد نماذج مطابقة لبحثك</strong>
-              <span>جرّب كلمة أخرى أو اختر تصنيفًا مختلفًا.</span>
+              <strong>{copy.empty[0]}</strong>
+              <span>{copy.empty[1]}</span>
             </div>
           )}
 
@@ -82,11 +112,11 @@ export default function FormsPage() {
               <Icon name="headset" />
             </span>
             <div>
-              <h3>هل تحتاج مساعدة في تعبئة النماذج؟</h3>
-              <p>فريق خدمة العملاء جاهز لمساعدتك في اختيار النموذج الصحيح وتعبئته.</p>
+              <h3>{copy.help[0]}</h3>
+              <p>{copy.help[1]}</p>
             </div>
             <Button to={ROUTES.contact} icon="arrow">
-              تواصل معنا
+              {copy.contact}
             </Button>
           </Reveal>
         </div>

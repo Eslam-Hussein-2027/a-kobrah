@@ -7,7 +7,7 @@ export default function Preloader({ done }) {
     <div className={done ? 'preloader is-done' : 'preloader'} aria-hidden="true">
       <div className="preloader-inner">
         <Bars className="loader-bars" />
-        <Logo variant="ar" height={53} decorative />
+        <Logo variant="wordmark" height={53} decorative />
       </div>
     </div>
   )

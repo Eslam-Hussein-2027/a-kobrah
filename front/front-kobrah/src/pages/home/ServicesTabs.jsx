@@ -7,30 +7,47 @@ import SectionHead from '../../components/ui/SectionHead'
 import { ROUTES } from '../../config/routes'
 import { useContent } from '../../context/content'
 import useSlidingIndicator from '../../hooks/useSlidingIndicator'
+import { useCopy, useLanguage } from '../../i18n/language'
 import './ServicesTabs.css'
 
 const TABS = [
-  { key: 'personal', label: 'تأمين الأفراد', icon: 'user' },
-  { key: 'business', label: 'تأمين الشركات', icon: 'briefcase' },
+  { key: 'personal', icon: 'user' },
+  { key: 'business', icon: 'briefcase' },
 ]
+
+const COPY = {
+  ar: {
+    kicker: 'خدماتنا',
+    title: 'حلول تأمينية',
+    highlight: 'لكل احتياج',
+    lead: 'اختر من بين مجموعة واسعة من المنتجات التأمينية المصمّمة لتمنحك الطمأنينة.',
+    tabs: { personal: 'تأمين الأفراد', business: 'تأمين الشركات' },
+    all: 'عرض جميع الخدمات',
+  },
+  en: {
+    kicker: 'Our Services',
+    title: 'Insurance solutions',
+    highlight: 'for every need',
+    lead: 'Choose from a wide range of insurance products designed to give you peace of mind.',
+    tabs: { personal: 'Personal Insurance', business: 'Business Insurance' },
+    all: 'View all services',
+  },
+}
 
 const PREVIEW_COUNT = 4
 
 /** Personal / business product preview with a sliding tab indicator. */
 export default function ServicesTabs() {
   const { products } = useContent()
+  const { lang } = useLanguage()
+  const copy = useCopy(COPY)
   const [active, setActive] = useState(TABS[0].key)
-  const { containerRef, indicatorRef } = useSlidingIndicator('button.is-active', { watch: active })
+  const { containerRef, indicatorRef } = useSlidingIndicator('button.is-active', { watch: `${active}|${lang}` })
 
   return (
     <section className="section section-white" id="services">
       <div className="container">
-        <SectionHead
-          kicker="خدماتنا"
-          title="حلول تأمينية"
-          highlight="لكل احتياج"
-          lead="اختر من بين مجموعة واسعة من المنتجات التأمينية المصمّمة لتمنحك الطمأنينة."
-        />
+        <SectionHead kicker={copy.kicker} title={copy.title} highlight={copy.highlight} lead={copy.lead} />
 
         <div className="tabs-wrap">
           <Reveal>
@@ -48,7 +65,7 @@ export default function ServicesTabs() {
                   onClick={() => setActive(tab.key)}
                 >
                   <Icon name={tab.icon} />
-                  {tab.label}
+                  {copy.tabs[tab.key]}
                 </button>
               ))}
             </div>
@@ -68,7 +85,7 @@ export default function ServicesTabs() {
 
           <div className="mt-40">
             <Button to={ROUTES[active]} variant="ghost" icon="arrow">
-              عرض جميع الخدمات
+              {copy.all}
             </Button>
           </div>
         </div>

@@ -8,3 +8,31 @@
 .logo-white {
   filter: brightness(0) invert(1);
 }
+/* English wordmark set in type, sized from the same height as the image logos */
+.logo-en {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  height: var(--h);
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.logo-en b {
+  font-size: calc(var(--h) * 0.5);
+  font-weight: 900;
+  color: var(--navy);
+  letter-spacing: -0.01em;
+}
+.logo-en small {
+  font-size: calc(var(--h) * 0.3);
+  font-weight: 700;
+  color: var(--blue);
+  letter-spacing: 0.02em;
+}
+.logo-white.logo-en {
+  filter: none;
+}
+.logo-white.logo-en b,
+.logo-white.logo-en small {
+  color: #fff;
+}

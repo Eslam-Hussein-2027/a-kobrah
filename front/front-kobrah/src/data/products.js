@@ -125,6 +125,6 @@ export const PRODUCTS = [
 ]
 
 export const PRODUCT_TYPE_LABELS = {
-  personal: 'تأمين الأفراد',
-  business: 'تأمين الشركات',
+  ar: { personal: 'تأمين الأفراد', business: 'تأمين الشركات' },
+  en: { personal: 'Personal Insurance', business: 'Business Insurance' },
 }

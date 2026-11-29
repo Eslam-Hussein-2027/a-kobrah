@@ -1,0 +1,49 @@
+/* English (left-to-right) overrides for the few rules tuned by hand for RTL. */
+
+/* Arrows and chevrons point "forward"; their RTL hover nudges flip with them. */
+[dir='ltr'] .i-dir {
+  scale: -1 1;
+}
+[dir='ltr'] .progress,
+[dir='ltr'] .vmv-card::before {
+  transform-origin: left;
+}
+[dir='ltr'] .brand,
+[dir='ltr'] [data-reveal='line'] {
+  transform-origin: left center;
+}
+[dir='ltr'] .drawer {
+  transform: translateX(-105%);
+  box-shadow: 20px 0 60px -20px rgba(11, 12, 69, 0.4);
+}
+[dir='ltr'] .drawer.is-open {
+  transform: none;
+}
+[dir='ltr'] .drawer-nav a {
+  transform: translateX(-30px);
+}
+[dir='ltr'] .drawer.is-open .drawer-nav a {
+  transform: none;
+}
+[dir='ltr'] .footer ul a:hover {
+  transform: translateX(5px);
+}
+[dir='ltr'] .info:hover {
+  transform: translateX(6px);
+}
+[dir='ltr'] .field select {
+  background-position: right 14px center;
+  padding-left: 16px;
+  padding-right: 42px;
+}
+[dir='ltr'] .field input[dir='ltr'] {
+  text-align: left;
+}
+[dir='ltr'] .marquee-track {
+  animation-name: marquee-ltr;
+}
+@keyframes marquee-ltr {
+  to {
+    transform: translateX(-50%);
+  }
+}

@@ -6,11 +6,46 @@ import { MESSAGES } from '../../config/messages'
 import { useContent } from '../../context/content'
 import { useToast } from '../../context/toast'
 import { PRODUCT_TYPE_LABELS } from '../../data/products'
+import { useCopy, useLanguage } from '../../i18n/language'
 import { api } from '../../services/api'
 import { FIELDS, validateAll, validateField } from './validation'
 
 const EMPTY = { name: '', phone: '', email: '', insurance_type: '', message: '' }
-const GENERAL_INQUIRY = 'استفسار عام'
+
+const COPY = {
+  ar: {
+    title: 'أرسل لنا رسالة',
+    intro: 'املأ النموذج وسيتواصل معك أحد مستشارينا في أقرب وقت.',
+    name: 'الاسم الكامل',
+    namePlaceholder: 'اكتب اسمك الكامل',
+    phone: 'رقم الهاتف',
+    email: 'البريد الإلكتروني',
+    type: 'نوع التأمين',
+    typePlaceholder: 'اختر نوع التأمين',
+    general: 'استفسار عام',
+    message: 'رسالتك',
+    messagePlaceholder: 'كيف يمكننا مساعدتك؟',
+    required: 'الحقول المشار إليها بـ * مطلوبة',
+    send: 'إرسال الرسالة',
+    invalid: 'يرجى مراجعة هذا الحقل',
+  },
+  en: {
+    title: 'Send us a message',
+    intro: 'Fill in the form and one of our advisors will contact you shortly.',
+    name: 'Full name',
+    namePlaceholder: 'Enter your full name',
+    phone: 'Phone number',
+    email: 'Email',
+    type: 'Insurance type',
+    typePlaceholder: 'Choose an insurance type',
+    general: 'General inquiry',
+    message: 'Your message',
+    messagePlaceholder: 'How can we help you?',
+    required: 'Fields marked with * are required',
+    send: 'Send Message',
+    invalid: 'Please check this field',
+  },
+}
 
 function Field({ name, label, required, error, full, children }) {
   return (
@@ -29,6 +64,9 @@ function Field({ name, label, required, error, full, children }) {
 export default function ContactForm() {
   const { products } = useContent()
   const toast = useToast()
+  const { lang } = useLanguage()
+  const copy = useCopy(COPY)
+  const messages = useCopy(MESSAGES)
   const location = useLocation()
   const preselected = location.state?.insuranceType ?? ''
 
@@ -36,7 +74,7 @@ export default function ContactForm() {
   const [errors, setErrors] = useState({})
   const [sending, setSending] = useState(false)
 
-  // Coming from "اطلب هذه التغطية": the type is pre-selected, so jump straight to the name field.
+  // Coming from a product's "request this cover" button: the type is pre-selected, so jump straight to the name field.
   useEffect(() => {
     if (!preselected) return
     const timer = setTimeout(() => document.getElementById('f-name')?.focus({ preventScroll: true }), 500)
@@ -48,12 +86,12 @@ export default function ContactForm() {
   const handleChange = (event) => {
     const { name, value } = event.target
     setValues((prev) => ({ ...prev, [name]: value }))
-    if (errors[name]) setFieldError(name, validateField(name, value))
+    if (errors[name]) setFieldError(name, validateField(name, value, lang))
   }
 
   const handleBlur = (event) => {
     const { name, value } = event.target
-    if (value) setFieldError(name, validateField(name, value))
+    if (value) setFieldError(name, validateField(name, value, lang))
   }
 
   const focusFirstError = (form, fieldErrors) => {
@@ -65,28 +103,34 @@ export default function ContactForm() {
     event.preventDefault()
     const form = event.currentTarget
 
-    const clientErrors = validateAll(values)
+    const clientErrors = validateAll(values, lang)
     setErrors(clientErrors)
     if (Object.keys(clientErrors).length) {
       focusFirstError(form, clientErrors)
-      toast(MESSAGES.checkFields, 'error')
+      toast(messages.checkFields, 'error')
       return
     }
 
     setSending(true)
     try {
-      const response = await api.sendContactMessage(values)
+      await api.sendContactMessage(values)
       setValues(EMPTY)
       setErrors({})
-      toast(response?.message || MESSAGES.messageSent, 'success')
+      toast(messages.messageSent, 'success')
     } catch (error) {
       if (error.status === 422) {
-        const serverErrors = Object.fromEntries(Object.entries(error.errors).map(([name, list]) => [name, list[0]]))
+        // The API answers in Arabic; in English show our own wording for the same rule.
+        const serverErrors = Object.fromEntries(
+          Object.entries(error.errors).map(([name, list]) => [
+            name,
+            lang === 'ar' ? list[0] : (validateField(name, values[name], lang) ?? copy.invalid),
+          ]),
+        )
         setErrors(serverErrors)
         focusFirstError(form, serverErrors)
-        toast(MESSAGES.checkFields, 'error')
+        toast(messages.checkFields, 'error')
       } else {
-        toast(error.message, 'error')
+        toast(messages.errors[error.code] ?? messages.errors.generic, 'error')
       }
     } finally {
       setSending(false)
@@ -105,44 +149,44 @@ export default function ContactForm() {
 
   return (
     <Reveal as="form" className="form-card" type="left" noValidate onSubmit={handleSubmit}>
-      <h2>أرسل لنا رسالة</h2>
-      <p>املأ النموذج وسيتواصل معك أحد مستشارينا في أقرب وقت.</p>
+      <h2>{copy.title}</h2>
+      <p>{copy.intro}</p>
 
       <div className="form-grid">
-        <Field name="name" label="الاسم الكامل" required error={errors.name}>
-          <input {...inputProps('name')} autoComplete="name" placeholder="اكتب اسمك الكامل" />
+        <Field name="name" label={copy.name} required error={errors.name}>
+          <input {...inputProps('name')} autoComplete="name" placeholder={copy.namePlaceholder} />
         </Field>
 
-        <Field name="phone" label="رقم الهاتف" required error={errors.phone}>
+        <Field name="phone" label={copy.phone} required error={errors.phone}>
           <input {...inputProps('phone')} type="tel" dir="ltr" autoComplete="tel" placeholder="+218 9X XXX XXXX" />
         </Field>
 
-        <Field name="email" label="البريد الإلكتروني" error={errors.email}>
+        <Field name="email" label={copy.email} error={errors.email}>
           <input {...inputProps('email')} type="email" dir="ltr" autoComplete="email" placeholder="name@example.com" />
         </Field>
 
-        <Field name="insurance_type" label="نوع التأمين" required error={errors.insurance_type}>
+        <Field name="insurance_type" label={copy.type} required error={errors.insurance_type}>
           <select {...inputProps('insurance_type')}>
-            <option value="">اختر نوع التأمين</option>
-            {Object.entries(PRODUCT_TYPE_LABELS).map(([type, label]) => (
+            <option value="">{copy.typePlaceholder}</option>
+            {Object.entries(PRODUCT_TYPE_LABELS[lang]).map(([type, label]) => (
               <optgroup key={type} label={label}>
                 {products[type].map((product) => (
                   <option key={product.slug}>{product.title}</option>
                 ))}
               </optgroup>
             ))}
-            <option>{GENERAL_INQUIRY}</option>
+            <option>{copy.general}</option>
           </select>
         </Field>
 
-        <Field name="message" label="رسالتك" required full error={errors.message}>
-          <textarea {...inputProps('message')} placeholder="كيف يمكننا مساعدتك؟" />
+        <Field name="message" label={copy.message} required full error={errors.message}>
+          <textarea {...inputProps('message')} placeholder={copy.messagePlaceholder} />
         </Field>
 
         <div className="form-submit">
-          <small>الحقول المشار إليها بـ * مطلوبة</small>
+          <small>{copy.required}</small>
           <Button type="submit" icon="send" loading={sending} disabled={sending}>
-            إرسال الرسالة
+            {copy.send}
           </Button>
         </div>
       </div>

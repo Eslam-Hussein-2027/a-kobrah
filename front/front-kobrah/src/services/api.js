@@ -1,19 +1,15 @@
 // Thin wrapper around fetch for the Laravel API (back/backend/routes/api.php).
 const API_BASE = `${(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')}/api`
 
+/** `code` is 'network' | 'tooMany' | 'validation' | 'generic'; the UI shows it in the current language. */
 export class ApiError extends Error {
-  constructor(message, status, errors = {}) {
-    super(message)
+  constructor(code, status, errors = {}) {
+    super(code)
     this.name = 'ApiError'
+    this.code = code
     this.status = status
     this.errors = errors
   }
-}
-
-const ERROR_MESSAGES = {
-  network: 'تعذّر الاتصال بالخادم، يرجى المحاولة لاحقًا',
-  tooMany: 'لقد أرسلت عدة طلبات متتالية، يرجى المحاولة بعد دقيقة',
-  generic: 'حدث خطأ غير متوقع، يرجى المحاولة لاحقًا',
 }
 
 async function request(path, { method = 'GET', body, signal } = {}) {
@@ -30,15 +26,15 @@ async function request(path, { method = 'GET', body, signal } = {}) {
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error
-    throw new ApiError(ERROR_MESSAGES.network, 0)
+    throw new ApiError('network', 0)
   }
 
   const data = await response.json().catch(() => null)
 
   if (!response.ok) {
-    if (response.status === 429) throw new ApiError(ERROR_MESSAGES.tooMany, 429)
-    if (response.status === 422) throw new ApiError(data?.message, 422, data?.errors ?? {})
-    throw new ApiError(ERROR_MESSAGES.generic, response.status)
+    if (response.status === 429) throw new ApiError('tooMany', 429)
+    if (response.status === 422) throw new ApiError('validation', 422, data?.errors ?? {})
+    throw new ApiError('generic', response.status)
   }
 
   return data

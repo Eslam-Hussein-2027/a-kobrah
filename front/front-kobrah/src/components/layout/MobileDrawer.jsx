@@ -1,22 +1,28 @@
 import { useEffect } from 'react'
 import { NavLink } from 'react-router'
-import { MESSAGES } from '../../config/messages'
 import { NAV_LINKS, ROUTES } from '../../config/routes'
 import { useContent } from '../../context/content'
-import { useToast } from '../../context/toast'
+import { useCopy, useLanguage } from '../../i18n/language'
 import { mailHref } from '../../utils/contact'
 import Button from '../ui/Button'
 import Icon from '../ui/Icon'
+import LanguageToggle from '../ui/LanguageToggle'
 import Logo from '../ui/Logo'
 import PhoneLink from '../ui/PhoneLink'
 import './MobileDrawer.css'
+
+const COPY = {
+  ar: { menu: 'القائمة', closeMenu: 'إغلاق القائمة', quote: 'اطلب عرض سعر' },
+  en: { menu: 'Menu', closeMenu: 'Close menu', quote: 'Get a Quote' },
+}
 
 const navClass = ({ isActive }) => (isActive ? 'is-active' : undefined)
 
 /** Off-canvas navigation for tablets and phones (opened by the burger button). */
 export default function MobileDrawer({ open, onClose }) {
   const { site } = useContent()
-  const toast = useToast()
+  const { lang } = useLanguage()
+  const copy = useCopy(COPY)
 
   useEffect(() => {
     document.body.classList.toggle('nav-open', open)
@@ -36,13 +42,13 @@ export default function MobileDrawer({ open, onClose }) {
       <aside
         className={open ? 'drawer is-open' : 'drawer'}
         id="drawer"
-        aria-label="القائمة"
+        aria-label={copy.menu}
         inert={!open}
         onClick={closeOnLink}
       >
         <div className="drawer-head">
-          <Logo variant="ar" height={42} />
-          <button className="drawer-close" type="button" aria-label="إغلاق القائمة" onClick={onClose}>
+          <Logo variant="wordmark" height={42} />
+          <button className="drawer-close" type="button" aria-label={copy.closeMenu} onClick={onClose}>
             <Icon name="x" />
           </button>
         </div>
@@ -57,18 +63,16 @@ export default function MobileDrawer({ open, onClose }) {
               style={{ '--i': index }}
             >
               <Icon name={link.icon} />
-              {link.label}
+              {link.label[lang]}
             </NavLink>
           ))}
         </nav>
 
         <div className="drawer-foot">
           <Button to={ROUTES.contact} icon="arrow">
-            اطلب عرض سعر
+            {copy.quote}
           </Button>
-          <Button variant="ghost" iconStart="globe" onClick={() => toast(MESSAGES.englishSoon)}>
-            English
-          </Button>
+          <LanguageToggle className="btn btn-ghost" />
           <div className="drawer-contact">
             <PhoneLink>
               <Icon name="phone" />

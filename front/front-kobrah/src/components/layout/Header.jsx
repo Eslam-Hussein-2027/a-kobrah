@@ -1,24 +1,30 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { MESSAGES } from '../../config/messages'
 import { BRAND, NAV_LINKS, ROUTES } from '../../config/routes'
-import { useToast } from '../../context/toast'
 import useScrollPosition from '../../hooks/useScrollPosition'
 import useSlidingIndicator from '../../hooks/useSlidingIndicator'
+import { useCopy, useLanguage } from '../../i18n/language'
 import Button from '../ui/Button'
 import Icon from '../ui/Icon'
+import LanguageToggle from '../ui/LanguageToggle'
 import Logo from '../ui/Logo'
 import './Header.css'
+
+const COPY = {
+  ar: { home: 'الرئيسية', nav: 'القائمة الرئيسية', quote: 'اطلب عرض سعر', openMenu: 'فتح القائمة' },
+  en: { home: 'Home', nav: 'Main menu', quote: 'Get a Quote', openMenu: 'Open menu' },
+}
 
 const navClass = ({ isActive }) => (isActive ? 'is-active' : undefined)
 
 export default function Header({ menuOpen, onMenuToggle }) {
   const { pathname } = useLocation()
-  const toast = useToast()
+  const { lang } = useLanguage()
+  const copy = useCopy(COPY)
   const [scrolled, setScrolled] = useState(false)
   const { containerRef, indicatorRef, moveTo, reset } = useSlidingIndicator('a.is-active', {
     inset: 12,
-    watch: pathname,
+    watch: `${pathname}|${lang}`,
   })
 
   useScrollPosition(({ y }) => setScrolled(y > 10))
@@ -26,12 +32,12 @@ export default function Header({ menuOpen, onMenuToggle }) {
   return (
     <header className={scrolled ? 'header is-scrolled' : 'header'}>
       <div className="container header-inner">
-        <Link className="brand" to={ROUTES.home} aria-label={`${BRAND} — الرئيسية`}>
+        <Link className="brand" to={ROUTES.home} aria-label={`${BRAND[lang]} — ${copy.home}`}>
           <Logo variant="mark" height={46} className="brand-mark" decorative />
-          <Logo variant="ar" height={40} decorative />
+          <Logo variant="wordmark" height={40} decorative />
         </Link>
 
-        <nav className="nav" aria-label="القائمة الرئيسية" ref={containerRef} onMouseLeave={reset}>
+        <nav className="nav" aria-label={copy.nav} ref={containerRef} onMouseLeave={reset}>
           {NAV_LINKS.map((link) => (
             <NavLink
               key={link.to}
@@ -40,26 +46,23 @@ export default function Header({ menuOpen, onMenuToggle }) {
               className={navClass}
               onMouseEnter={(event) => moveTo(event.currentTarget)}
             >
-              {link.label}
+              {link.label[lang]}
             </NavLink>
           ))}
           <span className="nav-indicator" ref={indicatorRef} aria-hidden="true" />
         </nav>
 
         <div className="header-actions">
-          <button className="lang-btn" type="button" onClick={() => toast(MESSAGES.englishSoon)}>
-            <Icon name="globe" />
-            English
-          </button>
+          <LanguageToggle />
           <Button to={ROUTES.contact} size="sm" icon="arrow">
-            اطلب عرض سعر
+            {copy.quote}
           </Button>
         </div>
 
         <button
           className="burger"
           type="button"
-          aria-label="فتح القائمة"
+          aria-label={copy.openMenu}
           aria-expanded={menuOpen}
           aria-controls="drawer"
           onClick={onMenuToggle}

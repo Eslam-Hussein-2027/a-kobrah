@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { pageTitle, ROUTES } from '../../config/routes'
 import useSpotlight from '../../hooks/useSpotlight'
+import { useLanguage } from '../../i18n/language'
 import BackToTop from './BackToTop'
 import CtaBanner from './CtaBanner'
 import Footer from './Footer'
@@ -13,21 +14,25 @@ import Topbar from './Topbar'
 /** Page shell shared by every route: top bar, header, drawer, footer and floating widgets. */
 export default function Layout() {
   const { pathname } = useLocation()
+  const { lang } = useLanguage()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   useSpotlight()
 
-  // On every navigation: jump to the top and update the tab title.
+  // On every navigation: jump to the top.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
-    document.title = pageTitle(pathname)
   }, [pathname])
+
+  useEffect(() => {
+    document.title = pageTitle(pathname, lang)
+  }, [pathname, lang])
 
   return (
     <>
       <a className="skip" href="#main">
-        تخطي إلى المحتوى
+        {lang === 'en' ? 'Skip to content' : 'تخطي إلى المحتوى'}
       </a>
       <ScrollProgress />
       <Topbar />

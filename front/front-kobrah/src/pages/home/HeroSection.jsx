@@ -6,17 +6,64 @@ import Logo from '../../components/ui/Logo'
 import Reveal from '../../components/ui/Reveal'
 import { ROUTES } from '../../config/routes'
 import useRotator from '../../hooks/useRotator'
+import { useCopy } from '../../i18n/language'
 import { hasFinePointer, prefersReducedMotion } from '../../utils/motion'
 import './HeroSection.css'
 
-const ROTATING_WORDS = ['سيارتك', 'صحتك', 'منزلك', 'أعمالك', 'رحلاتك']
-const TRUST_POINTS = ['تعويضات سريعة', 'تغطية شاملة', 'خدمة عملاء متميزة']
+const COPY = {
+  ar: {
+    badge: 'شركة ليبية مساهمة متخصصة في التأمين',
+    title: 'حمايةٌ تثق بها',
+    highlight: 'لكلّ ما يهمّك',
+    protect: 'نحن هنا لنحمي',
+    words: ['سيارتك', 'صحتك', 'منزلك', 'أعمالك', 'رحلاتك'],
+    lead: 'تقدّم العربية الكبرى للتأمين المساهمة باقة متكاملة من الحلول التأمينية للأفراد والشركات، بخدمة سريعة وتعويضات عادلة وفريق متخصص يرافقك في كل خطوة.',
+    quote: 'اطلب عرض سعر',
+    explore: 'اكتشف خدماتنا',
+    trust: ['تعويضات سريعة', 'تغطية شاملة', 'خدمة عملاء متميزة'],
+    policy: 'وثيقة التأمين',
+    insurer: 'العربية الكبرى للتأمين',
+    active: 'سارية',
+    rows: [
+      { label: 'تأمين السيارات', value: 'شامل' },
+      { label: 'التأمين الصحي', value: 'عائلي' },
+      { label: 'تأمين المنزل', value: 'المبنى والمحتويات' },
+    ],
+    policyNo: 'رقم الوثيقة',
+    validUntil: 'صالحة حتى',
+    approved: ['تمت الموافقة على التعويض', 'إجراءات سريعة وواضحة'],
+    support: ['فريقنا معك دائمًا', 'دعم ومتابعة مستمرة'],
+  },
+  en: {
+    badge: 'A Libyan joint-stock company specialized in insurance',
+    title: 'Protection you can trust',
+    highlight: 'for everything that matters',
+    protect: "We're here to protect",
+    words: ['your car', 'your health', 'your home', 'your business', 'your travels'],
+    lead: 'The Great Arabia Insurance Company offers a complete range of insurance solutions for individuals and businesses, with fast service, fair compensation and a specialist team by your side every step of the way.',
+    quote: 'Get a Quote',
+    explore: 'Explore Our Services',
+    trust: ['Fast claim payments', 'Comprehensive cover', 'Outstanding customer service'],
+    policy: 'Insurance Policy',
+    insurer: 'Great Arabia Insurance',
+    active: 'Active',
+    rows: [
+      { label: 'Motor Insurance', value: 'Comprehensive' },
+      { label: 'Health Insurance', value: 'Family' },
+      { label: 'Home Insurance', value: 'Building & contents' },
+    ],
+    policyNo: 'Policy No.',
+    validUntil: 'Valid until',
+    approved: ['Claim approved', 'Fast, clear procedures'],
+    support: ['Our team is always with you', 'Ongoing support and follow-up'],
+  },
+}
 
-// Sample policy card shown in the hero illustration.
+// Sample policy card shown in the hero illustration (labels come from COPY.*.rows, same order).
 const POLICY_ROWS = [
-  { icon: 'car', label: 'تأمين السيارات', value: 'شامل', fill: '100%', delay: '1.2s' },
-  { icon: 'heart', label: 'التأمين الصحي', value: 'عائلي', fill: '86%', delay: '1.4s' },
-  { icon: 'home', label: 'تأمين المنزل', value: 'المبنى والمحتويات', fill: '72%', delay: '1.6s' },
+  { icon: 'car', fill: '100%', delay: '1.2s' },
+  { icon: 'heart', fill: '86%', delay: '1.4s' },
+  { icon: 'home', fill: '72%', delay: '1.6s' },
 ]
 
 const scrollToServices = (event) => {
@@ -25,7 +72,8 @@ const scrollToServices = (event) => {
 }
 
 export default function HeroSection() {
-  const { current, previous } = useRotator(ROTATING_WORDS.length)
+  const copy = useCopy(COPY)
+  const { current, previous } = useRotator(copy.words.length)
   const cardRef = useRef(null)
   const canTilt = hasFinePointer() && !prefersReducedMotion()
 
@@ -54,17 +102,17 @@ export default function HeroSection() {
             <b>
               <Icon name="shield" />
             </b>
-            شركة ليبية مساهمة متخصصة في التأمين
+            {copy.badge}
           </Reveal>
           <Reveal as="h1" delay={100}>
-            حمايةٌ تثق بها
+            {copy.title}
             <br />
-            <span className="grad-text">لكلّ ما يهمّك</span>
+            <span className="grad-text">{copy.highlight}</span>
           </Reveal>
           <Reveal as="p" className="hero-rotate" delay={200}>
-            نحن هنا لنحمي{' '}
+            {copy.protect}{' '}
             <span className="rotator">
-              {ROTATING_WORDS.map((word, index) => (
+              {copy.words.map((word, index) => (
                 <span key={word} className={index === current ? 'is-on' : index === previous ? 'is-out' : undefined}>
                   {word}
                 </span>
@@ -72,19 +120,18 @@ export default function HeroSection() {
             </span>
           </Reveal>
           <Reveal as="p" className="lead" delay={300}>
-            تقدّم العربية الكبرى للتأمين المساهمة باقة متكاملة من الحلول التأمينية للأفراد والشركات، بخدمة سريعة
-            وتعويضات عادلة وفريق متخصص يرافقك في كل خطوة.
+            {copy.lead}
           </Reveal>
           <Reveal className="hero-actions" delay={400}>
             <Button to={ROUTES.contact} icon="arrow">
-              اطلب عرض سعر
+              {copy.quote}
             </Button>
             <Button href="#services" variant="ghost" onClick={scrollToServices}>
-              اكتشف خدماتنا
+              {copy.explore}
             </Button>
           </Reveal>
           <Reveal className="trust" delay={500}>
-            {TRUST_POINTS.map((point) => (
+            {copy.trust.map((point) => (
               <span key={point}>
                 <Icon name="check" />
                 {point}
@@ -107,29 +154,31 @@ export default function HeroSection() {
             <div className="hv-head">
               <Logo variant="mark" height={46} className="hv-logo" decorative />
               <div>
-                <strong>وثيقة التأمين</strong>
-                <small>العربية الكبرى للتأمين</small>
+                <strong>{copy.policy}</strong>
+                <small>{copy.insurer}</small>
               </div>
-              <span className="hv-status">سارية</span>
+              <span className="hv-status">{copy.active}</span>
             </div>
             <div className="hv-rows">
-              {POLICY_ROWS.map((row) => (
-                <div className="hv-row" key={row.label}>
+              {POLICY_ROWS.map((row, index) => (
+                <div className="hv-row" key={row.icon}>
                   <span>
                     <Icon name={row.icon} />
-                    {row.label}
+                    {copy.rows[index].label}
                   </span>
-                  <b>{row.value}</b>
+                  <b>{copy.rows[index].value}</b>
                   <i style={{ '--w': row.fill, '--dl': row.delay }} />
                 </div>
               ))}
             </div>
             <div className="hv-foot">
               <div>
-                رقم الوثيقة<b>GAI-2026-0418</b>
+                {copy.policyNo}
+                <b>GAI-2026-0418</b>
               </div>
               <div>
-                صالحة حتى<b>12 / 2027</b>
+                {copy.validUntil}
+                <b>12 / 2027</b>
               </div>
             </div>
           </div>
@@ -139,8 +188,8 @@ export default function HeroSection() {
               <Icon name="check" />
             </span>
             <div>
-              <strong>تمت الموافقة على التعويض</strong>
-              <small>إجراءات سريعة وواضحة</small>
+              <strong>{copy.approved[0]}</strong>
+              <small>{copy.approved[1]}</small>
             </div>
           </div>
           <div className="hv-chip chip-2 float-alt">
@@ -148,8 +197,8 @@ export default function HeroSection() {
               <Icon name="headset" />
             </span>
             <div>
-              <strong>فريقنا معك دائمًا</strong>
-              <small>دعم ومتابعة مستمرة</small>
+              <strong>{copy.support[0]}</strong>
+              <small>{copy.support[1]}</small>
             </div>
           </div>
         </Reveal>

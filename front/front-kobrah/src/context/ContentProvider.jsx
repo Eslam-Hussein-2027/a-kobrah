@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { toEnglish } from '../data/en'
 import { FORMS, FORM_CATEGORIES } from '../data/forms'
 import { PRODUCTS } from '../data/products'
 import { SECTORS } from '../data/sectors'
 import { SITE } from '../data/site'
+import { useLanguage } from '../i18n/language'
 import { api } from '../services/api'
 import { ContentContext } from './content'
 
@@ -20,8 +22,11 @@ const FALLBACK = {
 }
 
 // Renders immediately with the bundled content, then swaps in live data from the API.
+// The API serves Arabic; in English the text is swapped from data/en.js.
 export default function ContentProvider({ children }) {
+  const { lang } = useLanguage()
   const [content, setContent] = useState(FALLBACK)
+  const localized = useMemo(() => (lang === 'en' ? toEnglish(content) : content), [content, lang])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -52,5 +57,5 @@ export default function ContentProvider({ children }) {
     return () => controller.abort()
   }, [])
 
-  return <ContentContext value={content}>{children}</ContentContext>
+  return <ContentContext value={localized}>{children}</ContentContext>
 }

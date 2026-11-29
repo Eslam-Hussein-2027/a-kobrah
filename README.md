@@ -147,7 +147,7 @@ paint matches.
 
 Content still to collect before going live (checked = confirmed):
 
-- [x] Phone number: `+218 91-2345678`
+- [x] Phone number: `+218 91-1764759`
 - [x] Email, head-office address and working hours (confirmed)
 - [ ] Facebook / Instagram / LinkedIn URLs (the icons are shown without links until real accounts are set in `.env`)
 - [x] Counters: 15 years, 25,000 clients, 30 branches (confirmed)

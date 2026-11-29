@@ -16,7 +16,7 @@ return [
 
     'name_en' => 'The Great Arabia Insurance Company',
 
-    'phone' => env('SITE_PHONE', '+218 91-2345678'),
+    'phone' => env('SITE_PHONE', '+218 91-1764759'),
 
     'email' => env('SITE_EMAIL', 'info@a-kobrah.ly'),
 

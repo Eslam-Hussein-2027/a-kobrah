@@ -18,7 +18,7 @@ return [
 
     'phone' => env('SITE_PHONE', '+218 91-1764759'),
 
-    'email' => env('SITE_EMAIL', 'info@a-kobrah.ly'),
+    'email' => env('SITE_EMAIL', 'info@akobrah.ly'),
 
     'address' => env('SITE_ADDRESS', 'المقر الرئيسي، ليبيا'),
 

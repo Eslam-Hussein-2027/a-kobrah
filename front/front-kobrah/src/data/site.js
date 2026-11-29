@@ -4,7 +4,7 @@ export const SITE = {
   name: 'العربية الكبرى للتأمين المساهمة',
   name_en: 'The Great Arabia Insurance Company',
   phone: '+218 91-1764759',
-  email: 'info@a-kobrah.ly',
+  email: 'info@akobrah.ly',
   address: 'المقر الرئيسي، ليبيا',
   hours: 'الأحد – الخميس | 8:00 ص – 3:00 م',
   map_query: 'العربية الكبرى للتأمين ليبيا',

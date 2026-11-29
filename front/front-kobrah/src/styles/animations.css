@@ -43,15 +43,16 @@
     transform: rotate(360deg);
   }
 }
+/* transform/opacity only, so it runs on the compositor instead of repainting every frame */
 @keyframes pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(0, 168, 232, 0.5);
-  }
-  70% {
-    box-shadow: 0 0 0 9px rgba(0, 168, 232, 0);
-  }
+  0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(0, 168, 232, 0);
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.55;
   }
 }
 @keyframes fill {

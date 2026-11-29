@@ -235,7 +235,7 @@ main {
 .blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(70px);
+  background: radial-gradient(circle closest-side, var(--blob) 10%, transparent 100%);
   animation: blob 18s ease-in-out infinite alternate;
 }
 .float {
